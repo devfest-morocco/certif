@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DevFest Morocco 2026 · Certificates</title>
+  <meta name="description" content="Claim your DevFest Morocco 2026 certificate of participation.">
+  <meta name="theme-color" content="#021854">
+  <link rel="icon" href="assets/logo-white.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <span class="pill red"></span><span class="pill blue"></span>
+    <span class="pill green"></span><span class="pill yellow"></span>
+  </div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <main class="wrap">
+    <img class="partners" src="assets/partners.png" alt="UM6P SOLE, NEXORI, GDG Casablanca, GDG Marrakech, GDG Agadir">
+
+    <section class="hero">
+      <img class="logo" src="assets/logo-white.svg" alt="DevFest Morocco 2026">
+      <h1>Claim your certificate</h1>
+      <p>Thank you for being part of DevFest Morocco 2026 at UM6P, Ben Guerir. Enter your details to preview and download your certificate of participation.</p>
+      <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </section>
+
+    <form id="claim" class="card" novalidate>
+      <label>Full name
+        <input id="name" name="name" autocomplete="name" placeholder="e.g. Salma El Amrani" required>
+        <small>Written exactly as it will appear on your certificate.</small>
+      </label>
+      <label>Email
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <small>The email you used to register for DevFest Morocco.</small>
+      </label>
+      <div id="error" class="msg error" role="alert" hidden></div>
+      <button class="btn blue" id="go" type="submit">Generate my certificate</button>
+    </form>
+
+    <section id="result" hidden>
+      <div class="greeting">
+        <h2 id="hello"></h2>
+        <p>Your certificate is ready. Download it and share it with your network.</p>
+      </div>
+      <div id="note" class="msg info" hidden style="max-width:720px;margin:0 auto 20px"></div>
+      <div class="preview"><canvas id="cert" aria-label="Certificate preview"></canvas></div>
+      <div class="actions">
+        <button class="btn green" id="pdf" type="button">Download PDF</button>
+        <button class="btn blue" id="png" type="button">Download image (PNG)</button>
+        <a class="btn linkedin" id="linkedin" target="_blank" rel="noopener">Add to LinkedIn</a>
+        <a class="btn ghost" id="verifyLink" target="_blank" rel="noopener">Open verification page</a>
+        <button class="btn ghost" id="again" type="button">Generate another</button>
+      </div>
+    </section>
+
+    <footer>
+      DevFest Morocco 2026 · Organized by GDG Marrakech, GDG Casablanca &amp; GDG Agadir<br>
+      Each certificate carries a QR code that links to its <a href="verify.html">verification page</a>.
+    </footer>
+  </main>
+
+  <script src="vendor/qrcode.min.js"></script>
+  <script src="vendor/jspdf.umd.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

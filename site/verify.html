@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verify Certificate · DevFest Morocco 2026</title>
+  <meta name="theme-color" content="#021854">
+  <link rel="icon" href="assets/logo-white.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <span class="pill red"></span><span class="pill blue"></span>
+    <span class="pill green"></span><span class="pill yellow"></span>
+  </div>
+
+  <main class="wrap">
+    <img class="partners" src="assets/partners.png" alt="UM6P SOLE, NEXORI, GDG Casablanca, GDG Marrakech, GDG Agadir">
+    <section class="hero">
+      <a href="./"><img class="logo" src="assets/logo-white.svg" alt="DevFest Morocco 2026"></a>
+      <h1>Certificate verification</h1>
+    </section>
+
+    <section class="card verify" id="box" aria-live="polite">
+      <p>Checking…</p>
+    </section>
+
+    <footer>
+      DevFest Morocco 2026 · Organized by GDG Marrakech, GDG Casablanca &amp; GDG Agadir<br>
+      <a href="./">Claim your own certificate</a>
+    </footer>
+  </main>
+
+  <script type="module">
+    import { findById } from './data.js';
+    import { EVENT } from './cert.js';
+
+    const box = document.getElementById('box');
+    const id = new URLSearchParams(location.search).get('id') || '';
+    const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const searchForm = `
+      <form action="verify.html">
+        <input name="id" placeholder="DFM26-XXXX-XXXX" value="${esc(id)}" aria-label="Certificate ID" required>
+        <button class="btn" type="submit">Verify</button>
+      </form>`;
+
+    async function run() {
+      if (!id) {
+        box.innerHTML = `<h2>Verify a certificate</h2><p style="color:#6B7591">Scan the QR code on a certificate or enter its ID.</p>${searchForm}`;
+        return;
+      }
+      try {
+        const p = await findById(id);
+        if (p) {
+          document.title = `${p.n} · Verified · DevFest Morocco 2026`;
+          box.innerHTML = `
+            <div class="badge ok">✓</div>
+            <h2>Valid certificate</h2>
+            <p style="color:#6B7591;margin:0">This certificate was issued by DevFest Morocco 2026.</p>
+            <div class="name">${esc(p.n)}</div>
+            <p style="color:#6B7591;margin:0">attended ${EVENT.name}</p>
+            <dl>
+              <dt>Certificate ID</dt><dd>${esc(p.id)}</dd>
+              <dt>Event</dt><dd>${EVENT.name}</dd>
+              <dt>Date</dt><dd>${EVENT.date}</dd>
+              <dt>Venue</dt><dd>${EVENT.venue}</dd>
+              <dt>Organizers</dt><dd>GDG Marrakech, GDG Casablanca, GDG Agadir</dd>
+            </dl>`;
+        } else {
+          box.innerHTML = `
+            <div class="badge ko">✕</div>
+            <h2>Certificate not found</h2>
+            <p style="color:#6B7591">No DevFest Morocco 2026 certificate matches the ID <strong>${esc(id)}</strong>. Check the ID and try again.</p>
+            ${searchForm}`;
+        }
+      } catch {
+        box.innerHTML = `<h2>Couldn't check right now</h2><p style="color:#6B7591">Please refresh the page.</p>`;
+      }
+    }
+    run();
+  </script>
+</body>
+</html>
