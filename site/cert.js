@@ -197,16 +197,19 @@ export async function drawCertificate(canvas, { name, id, verifyUrl }, scale = 2
   }
 
   // Footer: organizers (left), verification (right)
-  const fy = 1062;
-  ctx.fillStyle = C.muted;
-  ctx.font = `600 15px ${F}`;
-  spaced(ctx, 'ORGANIZED BY', x0, fy, 2.5);
-  ctx.fillStyle = C.navy;
-  ctx.font = `700 21px ${F}`;
-  ctx.fillText('GDG Marrakech  ·  GDG Casablanca  ·  GDG Agadir', x0, fy + 34);
-  ctx.fillStyle = C.muted;
-  ctx.font = `500 17px ${F}`;
-  ctx.fillText('With UM6P Student Organizations, Leadership & Engagement and NEXORI', x0, fy + 64);
+  let fy = 1018;
+  for (const [label, names] of [
+    ['ORGANIZED BY', 'GDG Marrakech  ·  GDG Casablanca  ·  GDG Agadir'],
+    ['CO-ORGANIZED BY', 'UM6P Student Organizations, Leadership & Engagement  ·  NEXORI'],
+  ]) {
+    ctx.fillStyle = C.muted;
+    ctx.font = `600 15px ${F}`;
+    spaced(ctx, label, x0, fy, 2.5);
+    ctx.fillStyle = C.navy;
+    ctx.font = `700 21px ${F}`;
+    ctx.fillText(names, x0, fy + 34);
+    fy += 76;
+  }
 
   const qs = 150, qx = card.x + card.w - qs - 50, qy = card.y + card.h - qs - 40;
   drawQr(ctx, verifyUrl, qx, qy, qs);

@@ -28,7 +28,7 @@ Deploy BEFORE sharing the link: the QR code uses the URL the participant generat
 so certificates generated on localhost point to localhost.
 
 ## Notes
-- Name: the typed spelling is kept if it shares a word with the registered name (accents/case
-  ignored); otherwise the registered name is used. Verification always shows the registered name.
+- Name: the certificate uses the name exactly as typed (all-lowercase/uppercase is title-cased).
+  Verification shows the registered name.
 - Privacy: the public JSON holds names + sha256(email) + ID, no plain emails.
 - Edit event text/date in `site/cert.js` (EVENT + body text), design in `drawCertificate`.

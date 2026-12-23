@@ -9,10 +9,6 @@ let current;
 loadFonts();
 loadParticipants().catch(() => {});
 
-// Letters only, no accents/case, so "Salma el-amrani" matches "SALMA EL AMRANI".
-const tokens = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-  .split(/[^a-z؀-ۿ]+/).filter(t => t.length > 1);
-
 function showError(text) {
   errorBox.textContent = text;
   errorBox.hidden = !text;
@@ -33,17 +29,11 @@ form.addEventListener('submit', async e => {
     if (!p) {
       return showError("We couldn't find this email in the DevFest Morocco 2026 attendee list. Use the email you registered with on gdg.community.dev, or contact the organizers.");
     }
-    // The typed spelling is kept when it plausibly refers to the registered person;
-    // otherwise the registered name is used, so a certificate can't be issued to someone else.
-    const registered = tokens(p.n);
-    const matches = tokens(typed).some(t => registered.includes(t));
-    let name = matches ? typed : p.n;
+    // The certificate uses the name exactly as typed.
+    let name = typed;
     if (name === name.toLowerCase() || name === name.toUpperCase()) {
       name = name.toLowerCase().replace(/(^|[\s\-'’])(\p{L})/gu, (m, sep, ch) => sep + ch.toUpperCase());
     }
-    const note = $('#note');
-    note.hidden = matches;
-    note.textContent = matches ? '' : `The name you typed doesn't match your registration, so we used the registered name "${p.n}". If it's wrong, contact the organizers.`;
 
     current = { name, id: p.id, verifyUrl: verifyUrl(p.id) };
     current.qr = await drawCertificate(canvas, current, 2);
