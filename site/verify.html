@@ -33,11 +33,13 @@
   </main>
 
   <script type="module">
-    import { findById } from './data.js';
+    import { findById, isGuestId } from './data.js';
     import { EVENT } from './cert.js';
 
     const box = document.getElementById('box');
-    const id = new URLSearchParams(location.search).get('id') || '';
+    const params = new URLSearchParams(location.search);
+    const id = params.get('id') || '';
+    const guestName = params.get('n') || '';
     const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const searchForm = `
       <form action="verify.html">
@@ -51,7 +53,8 @@
         return;
       }
       try {
-        const p = await findById(id);
+        const p = await findById(id).catch(() => null)
+          || (await isGuestId(id, guestName) && { id: id.trim().toUpperCase(), n: guestName });
         if (p) {
           document.title = `${p.n} · Verified · DevFest Morocco 2026`;
           box.innerHTML = `

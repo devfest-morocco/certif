@@ -1,6 +1,6 @@
 # DevFest Morocco 2026 · Certificates
 
-Static site: participants enter their name + registration email → preview → download PDF/PNG,
+Static site: anyone enters a name + email → preview → download PDF/PNG (no attendee-list check),
 add to LinkedIn. Each certificate has a unique ID and a QR code pointing to `verify.html?id=…`.
 
 ## 1. Load the real attendee list

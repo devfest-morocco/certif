@@ -25,6 +25,24 @@ export async function findById(id) {
   return (await loadParticipants()).find(p => p.id === norm);
 }
 
-export function verifyUrl(id) {
-  return new URL(`verify.html?id=${encodeURIComponent(id)}`, location.href).href;
+// IDs for people who are not in the attendee list: the first half comes from the
+// email, the second half ties the ID to the name printed on the certificate.
+const ID_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const code = hex => [...hex.slice(0, 8).matchAll(/../g)].map(([b]) => ID_ALPHABET[parseInt(b, 16) % 32]).join('');
+const nameCode = async (head, name) => code(await sha256(`DFM26|${head}|${name.trim().replace(/\s+/g, ' ')}`));
+
+export async function guestId(email, name) {
+  const head = code(await sha256(email.trim().toLowerCase()));
+  return `DFM26-${head}-${await nameCode(head, name)}`;
+}
+
+export async function isGuestId(id, name) {
+  const m = /^DFM26-([A-Z2-9]{4})-([A-Z2-9]{4})$/.exec(id.trim().toUpperCase());
+  return !!(m && name && m[2] === await nameCode(m[1], name));
+}
+
+export function verifyUrl(id, name) {
+  const q = new URLSearchParams({ id });
+  if (name) q.set('n', name);
+  return new URL(`verify.html?${q}`, location.href).href;
 }

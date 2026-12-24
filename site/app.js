@@ -1,5 +1,5 @@
 import { drawCertificate, loadFonts, EVENT } from './cert.js';
-import { findByEmail, loadParticipants, verifyUrl } from './data.js';
+import { findByEmail, guestId, loadParticipants, verifyUrl } from './data.js';
 
 const $ = s => document.querySelector(s);
 const form = $('#claim'), result = $('#result'), errorBox = $('#error'), go = $('#go');
@@ -23,19 +23,18 @@ form.addEventListener('submit', async e => {
   if (!/^\S+@\S+\.\S+$/.test(email)) return showError('Please enter a valid email address.');
 
   go.disabled = true;
-  go.textContent = 'Looking you up…';
+  go.textContent = 'Generating…';
   try {
-    const p = await findByEmail(email);
-    if (!p) {
-      return showError("We couldn't find this email in the DevFest Morocco 2026 attendee list. Use the email you registered with on gdg.community.dev, or contact the organizers.");
-    }
+    const p = await findByEmail(email).catch(() => null);
     // The certificate uses the name exactly as typed.
     let name = typed;
     if (name === name.toLowerCase() || name === name.toUpperCase()) {
       name = name.toLowerCase().replace(/(^|[\s\-'’])(\p{L})/gu, (m, sep, ch) => sep + ch.toUpperCase());
     }
 
-    current = { name, id: p.id, verifyUrl: verifyUrl(p.id) };
+    // Registered attendees keep their issued ID; anyone else gets one derived from email + name.
+    const id = p ? p.id : await guestId(email, name);
+    current = { name, id, verifyUrl: verifyUrl(id, p ? '' : name) };
     current.qr = await drawCertificate(canvas, current, 2);
 
     $('#hello').textContent = `Congratulations, ${name.split(' ')[0]}!`;
@@ -59,7 +58,7 @@ form.addEventListener('submit', async e => {
     confetti();
   } catch (err) {
     console.error(err);
-    showError('Something went wrong while loading the attendee list. Please refresh and try again.');
+    showError('Something went wrong while generating your certificate. Please refresh and try again.');
   } finally {
     go.disabled = false;
     go.textContent = 'Generate my certificate';
